@@ -75,8 +75,14 @@ def id_key(tid):
 def check(folder):
     problems, notes = [], []
     seen, used, nextfree = {}, {}, {}
-    task_files = sorted(f for f in glob.glob(os.path.join(folder, "TASKS*.md"))
-                        if os.path.basename(f) != "TASKS-archive.md")
+    def is_archive(path):
+        # TASKS-archive.md, or a topic archive such as TASKS-QBO-archive.md
+        return os.path.basename(path).endswith("-archive.md")
+
+    all_files = glob.glob(os.path.join(folder, "TASKS*.md"))
+    task_files = sorted(f for f in all_files if not is_archive(f))
+    archives = sorted((f for f in all_files if is_archive(f)),
+                      key=lambda f: (os.path.basename(f) != "TASKS-archive.md", f))
     if not task_files:
         print("No TASKS*.md in", folder)
         return 1
@@ -140,8 +146,8 @@ def check(folder):
                     notes.append(f"{where}: {tid} description has {words} words (aim for 40 at most)")
         notes.insert(0, f"{name}: " + (", ".join(f"{k} {counts[k]}" for k in sorted(counts)) or "no task rows"))
 
-    arch = os.path.join(folder, "TASKS-archive.md")
-    if os.path.exists(arch):
+    for arch in archives:
+        aname = os.path.basename(arch)
         text = open(arch, encoding="utf-8").read()
         dates = []
         for t in tables(text):
@@ -149,7 +155,7 @@ def check(folder):
             if not header or header[0] != "ID":
                 continue
             for ln, c in t["rows"]:
-                where = f"TASKS-archive.md:{ln}"
+                where = f"{aname}:{ln}"
                 if len(c) != len(header):
                     problems.append(f"{where}: {len(c)} cells, the header has {len(header)}")
                     continue
@@ -165,9 +171,9 @@ def check(folder):
                         problems.append(f"{where}: date {row['Done']!r} is not YYYY-MM-DD")
                     dates.append(row["Done"])
         if dates != sorted(dates, reverse=True):
-            problems.append("TASKS-archive.md: the rows are not newest first")
-        notes.insert(0, f"TASKS-archive.md: {len(dates)} done")
-    else:
+            problems.append(f"{aname}: the rows are not newest first")
+        notes.insert(0, f"{aname}: {len(dates)} done")
+    if not any(os.path.basename(a) == "TASKS-archive.md" for a in archives):
         notes.append("No TASKS-archive.md yet")
 
     for p, mx in sorted(used.items()):
