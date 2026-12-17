@@ -8,6 +8,7 @@ Goal: anyone can see in one minute what is open, who acts next and how urgent it
 |---|---|
 | [TASKS.md](../../TASKS.md) | Open tasks only. One table per priority, under `## P0`, `## P1`, `## P2`, `## P3`. The priority key and the rules block are at the end. |
 | [TASKS-archive.md](../../TASKS-archive.md) | Done and cancelled tasks. One table, newest first. |
+| `TASKS-<topic>-archive.md` (optional) | Done and cancelled tasks of one `TASKS-<topic>.md` list, when that list keeps its own archive (example: `TASKS-QBO-archive.md`). Same format as TASKS-archive.md. The check script reads every `TASKS*.md` file whose name ends in `-archive.md` as an archive. |
 | `references/<area>.md` | One section per open task, with all the details. Make the file when its area gets its first task. |
 | `references/archive/<area>.md` | The sections of done and cancelled tasks. |
 
@@ -46,7 +47,7 @@ Parallel sessions can edit these files. Read a task file again just before you e
 
 - **Add:** take the next free number of the prefix and raise the number in the rules block. Add the reference section, then the row in the right table and place.
 - **Change:** add a dated line to the reference section and update the row. To change the priority, move the row to the other table. When the FDE has done their part, change "Who" to the next person and move the row down.
-- **Close** (only with proof: the live state, the record, the client's reply): remove the row. Add a row with the same ID at the top of the table in TASKS-archive.md. Move the section to `references/archive/<area>.md` and add `- Done <YYYY-MM-DD>: <what is true now, and the proof>`.
+- **Close** (only with proof: the live state, the record, the client's reply): remove the row. Add a row with the same ID at the top of the table in TASKS-archive.md (or in the topic list's own archive, if it has one). Move the section to `references/archive/<area>.md` and add `- Done <YYYY-MM-DD>: <what is true now, and the proof>`.
 - **Cancel:** the same as close. The outcome starts with "Cancelled:" and gives the reason. A task is never deleted.
 - **Check** after each change: `python3 -I .claude/scripts/tasks.py check .` and fix every problem it lists. If Python 3 is not installed, check by hand against this file.
 
